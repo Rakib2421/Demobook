@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiUmVkIFJvc2UgQnJvd3NlciIsInNob3J0X25hbWUiOiJSZWQgUm9zZSIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMDAwMDAwIiwidGhlbWVfY29sb3IiOiIjMDAwMDAwIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB2aWV3Qm94PScwIDAgMTAwIDEwMCclM0UlM0NjaXJjbGUgY3g9JzUwJyBjeT0nNTAnIHI9JzUwJyBmaWxsPSclMjNkYzI2MjYnLyUzRSUzQy9zdmclM0UiLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    <title>Red Rose Browser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #000;
+            --bg-secondary: #111;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #fff;
+            --text-secondary: #ccc;
+            --border-color: #333;
+            --accent: #dc2626;
+            --hover: #222;
+        }
+
+        body.light-mode {
+            --bg-primary: #fff;
+            --bg-secondary: #f5f5f5;
+            --bg-tertiary: #e5e5e5;
+            --text-primary: #000;
+            --text-secondary: #666;
+            --border-color: #ddd;
+            --hover: #f0f0f0;
+        }
+
+        body.reading-mode {
+            --bg-primary: #f9f5e8;
+            --bg-secondary: #f4f0e3;
+            --text-primary: #2d2d2d;
+            --text-secondary: #555;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        body.desktop-mode .app-container {
+            max-width: 1200px;
+        }
+
+        /* Header & Navigation */
+        .top-bar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .search-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 10px 40px 10px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+        }
+
+        .voice-search {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--hover);
+        }
+
+        .icon-btn.active {
+            color: var(--accent);
+        }
+
+        /* Tabs */
+        .tabs-bar {
+            background: var(--bg-secondary);
+            padding: 8px 10px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tabs-bar::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .tab {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            min-width: 120px;
+            max-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        .tab-title {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 12px;
+        }
+
+        .tab-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .new-tab-btn {
+            min-width: 40px;
+            justify-content: center;
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Section */
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quick-link {
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .quick-link-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .quick-link:hover .quick-link-icon {
+            background: var(--hover);
+            transform: scale(1.05);
+        }
+
+        .quick-link-title {
+            font-size: 12px;
+        }
+
+        /* AI Tools Section */
+        .ai-tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .ai-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .ai-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .ai-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .ai-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .ai-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ai-btn:hover {
+            opacity: 0.9;
+        }
+
+        .ai-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .ai-result.show {
+            display: block;
+        }
+
+        /* Bookmarks */
+        .bookmark-section {
+            margin-bottom: 30px;
+        }
+
+        .bookmark-categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        .bookmark-categories::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .category-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .bookmarks-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .bookmark-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .bookmark-item:hover {
+            border-color: var(--accent);
+        }
+
+        .bookmark-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .bookmark-info {
+            flex: 1;
+        }
+
+        .bookmark-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .bookmark-url {
+            font-size: 12px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .bookmark-actions button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 5px;
+            font-size: 16px;
+        }
+
+        /* Settings */
+        .settings-section {
+            max-width: 600px;
+        }
+
+        .setting-group {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .setting-group h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--border-color);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            left: 26px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 10px;
+            display: flex;
+            justify-content: space-around;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: var(--hover);
+        }
+
+        .nav-item span {
+            font-size: 24px;
+        }
+
+        .nav-item small {
+            font-size: 10px;
+        }
+
+        /* Login Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            body.desktop-mode .quick-links {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+            
+            body.desktop-mode .bottom-nav {
+                display: none;
+            }
+            
+            body.desktop-mode .tabs-bar {
+                padding: 10px 20px;
+            }
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-bookmark-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="logo">🌹</div>
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-bar" id="searchBar" placeholder="Google এ সার্চ করুন বা URL লিখুন...">
+                <button class="voice-search" onclick="voiceSearch()">🎤</button>
+            </div>
+            <button class="icon-btn" onclick="toggleMenu()">☰</button>
+        </div>
+
+        <!-- Tabs Bar -->
+        <div class="tabs-bar" id="tabsBar">
+            <div class="tab active" onclick="switchTab(0)">
+                <span class="tab-title">হোম</span>
+                <button class="tab-close" onclick="closeTab(event, 0)">×</button>
+            </div>
+            <div class="tab new-tab-btn" onclick="newTab()">+</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Home Section -->
+            <div class="content-section active" id="home">
+                <h2 class="section-title">🏠 দ্রুত অ্যাক্সেস</h2>
+                <div class="quick-links">
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.google.com')">
+                        <div class="quick-link-icon">🔍</div>
+                        <div class="quick-link-title">Google</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.youtube.com')">
+                        <div class="quick-link-icon">📺</div>
+                        <div class="quick-link-title">YouTube</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.facebook.com')">
+                        <div class="quick-link-icon">📘</div>
+                        <div class="quick-link-title">Facebook</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.twitter.com')">
+                        <div class="quick-link-icon">🐦</div>
+                        <div class="quick-link-title">Twitter</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.instagram.com')">
+                        <div class="quick-link-icon">📷</div>
+                        <div class="quick-link-title">Instagram</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.wikipedia.org')">
+                        <div class="quick-link-icon">📚</div>
+                        <div class="quick-link-title">Wikipedia</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.amazon.com')">
+                        <div class="quick-link-icon">🛒</div>
+                        <div class="quick-link-title">Amazon</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="openUrl('https://www.netflix.com')">
+                        <div class="quick-link-icon">🎬</div>
+                        <div class="quick-link-title">Netflix</div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- AI Tools Section -->
+            <div class="content-section" id="aiTools">
+                <h2 class="section-title">🤖 AI টুলস</h2>
+                <div class="ai-tools-grid">
+                    <div class="ai-card">
+                        <h3>📝 টেক্সট সামারি</h3>
+                        <p>যেকোনো লম্বা টেক্সট সংক্ষেপে পাবেন</p>
+                        <textarea class="ai-input" id="summaryInput" rows="4" placeholder="আপনার টেক্সট এখানে পেস্ট করুন..."></textarea>
+                        <button class="ai-btn" onclick="summarizeText()">সামারি করুন</button>
+                        <div class="ai-result" id="summaryResult"></div>
+                    </div>
+
+                    <div class="ai-card">
+                        <h3>🌐 ভাষা অনুবাদ</h3>
+                        <p>যেকোনো ভাষায় অনুবাদ করুন</p>
+                        <textarea class="ai-input" id="translateInput" rows="3" placeholder="অনুবাদ করতে টেক্সট লিখুন..."></textarea>
+                        <select class="ai-input">
+                            <option>ইংরেজি</option>
+                            <option>হিন্দি</option>
+                            <option>আরবি</option>
+                            <option>স্পেনিশ</option>
+                        </select>
+                        <button class="ai-btn" onclick="translateText()">অনুবাদ করুন</button>
+                        <div class="ai-result" id="translateResult"></div>
+                    </div>
+
+                    <div class="ai-card">
+                        <h3>💡 স্মার্ট সাজেশন</h3>
+                        <p>যেকোনো প্রশ্নের উত্তর পান</p>
+                        <input type="text" class="ai-input" id="questionInput" placeholder="আপনার প্রশ্ন লিখুন...">
+                        <button class="ai-btn" onclick="getAnswer()">উত্তর পান</button>
+                        <div class="ai-result" id="answerResult"></div>
+                    </div>
+
+                    <div class="ai-card">
+                        <h3>✍️ কন্টেন্ট রাইটার</h3>
+                        <p>স্বয়ংক্রিয়ভাবে কন্টেন্ট তৈরি করুন</p>
+                        <input type="text" class="ai-input" id="topicInput" placeholder="টপিক লিখুন...">
+                        <button class="ai-btn" onclick="generateContent()">কন্টেন্ট তৈরি করুন</button>
+                        <div class="ai-result" id="contentResult"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookmarks Section -->
+            <div class="content-section" id="bookmarks">
+                <h2 class="section-title">⭐ বুকমার্ক</h2>
+                <button class="add-bookmark-btn" onclick="showAddBookmarkModal()">+ নতুন বুকমার্ক যোগ করুন</button>
+                
+                <div class="bookmark-section">
+                    <div class="bookmark-categories">
+                        <button class="category-btn active" onclick="filterBookmarks('all')">সব</button>
+                        <button class="category-btn" onclick="filterBookmarks('work')">কাজ</button>
+                        <button class="category-btn" onclick="filterBookmarks('personal')">ব্যক্তিগত</button>
+                        <button class="category-btn" onclick="filterBookmarks('shopping')">শপিং</button>
+                        <button class="category-btn" onclick="filterBookmarks('entertainment')">বিনোদন</button>
+                        <button class="category-btn" onclick="filterBookmarks('education')">শিক্ষা</button>
+                    </div>
+                    
+                    <div class="bookmarks-list" id="bookmarksList">
+                        <div class="bookmark-item" data-category="work">
+                            <div class="bookmark-icon">💼</div>
+                            <div class="bookmark-info">
+                                <div class="bookmark-title">Gmail</div>
+                                <div class="bookmark-url">mail.google.com</div>
+                            </div>
+                            <div class="bookmark-actions">
+                                <button onclick="editBookmark(this)">✏️</button>
+                                <button onclick="deleteBookmark(this)">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="bookmark-item" data-category="entertainment">
+                            <div class="bookmark-icon">📺</div>
+                            <div class="bookmark-info">
+                                <div class="bookmark-title">YouTube</div>
+                                <div class="bookmark-url">youtube.com</div>
+                            </div>
+                            <div class="bookmark-actions">
+                                <button onclick="editBookmark(this)">✏️</button>
+                                <button onclick="deleteBookmark(this)">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="bookmark-item" data-category="shopping">
+                            <div class="bookmark-icon">🛒</div>
+                            <div class="bookmark-info">
+                                <div class="bookmark-title">Amazon</div>
+                                <div class="bookmark-url">amazon.com</div>
+                            </div>
+                            <div class="bookmark-actions">
+                                <button onclick="editBookmark(this)">✏️</button>
+                                <button onclick="deleteBookmark(this)">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="content-section" id="settings">
+                <h2 class="section-title">⚙️ সেটিংস</h2>
+                
+                <div id="userSection"></div>
+                
+                <div class="setting-group">
+                    <h3>🎨 ডিসপ্লে</h3>
+                    <div class="setting-item">
+                        <span>ডেস্কটপ মোড</span>
+                        <div class="toggle-switch" id="desktopModeToggle" onclick="toggleDesktopMode()"></div>
+                    </div>
+                    <div class="setting-item">
+                        <span>রিডিং মোড</span>
+                        <div class="toggle-switch" id="readingModeToggle" onclick="toggleReadingMode()"></div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <h3>🚀 পারফরম্যান্স</h3>
+                    <div class="setting-item">
+                        <span>ফাস্ট লোডিং</span>
+                        <div class="toggle-switch active" id="fastLoadToggle" onclick="toggleFastLoad()"></div>
+                    </div>
+                    <div class="setting-item">
+                        <span>ইমেজ কম্প্রেশন</span>
+                        <div class="toggle-switch active"></div>
+                    </div>
+                    <div class="setting-item">
+                        <span>ক্যাশ মেমোরি</span>
+                        <div class="toggle-switch active"></div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <h3>🔒 প্রাইভেসি</h3>
+                    <div class="setting-item">
+                        <span>ট্র্যাকিং ব্লক</span>
+                        <div class="toggle-switch active"></div>
+                    </div>
+                    <div class="setting-item">
+                        <span>কুকিজ ব্লক</span>
+                        <div class="toggle-switch"></div>
+                    </div>
+                    <div class="setting-item">
+                        <span>সেফ ব্রাউজিং</span>
+                        <div class="toggle-switch active"></div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <h3>📱 অ্যাপ ইনফো</h3>
+                    <div class="setting-item">
+                        <span>ভার্সন</span>
+                        <span>1.0.0</span>
+                    </div>
+                    <div class="setting-item">
+                        <span>স্টোরেজ ব্যবহৃত</span>
+                        <span>12 MB</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="clearCache()">ক্যাশ ক্লিয়ার করুন</button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showSection('home')">
+                <span>🏠</span>
+                <small>হোম</small>
+            </div>
+            <div class="nav-item" onclick="showSection('aiTools')">
+                <span>🤖</span>
+                <small>AI টুলস</small>
+            </div>
+            <div class="nav-item" onclick="showSection('bookmarks')">
+                <span>⭐</span>
+                <small>বুকমার্ক</small>
+            </div>
+            <div class="nav-item" onclick="showSection('settings')">
+                <span>⚙️</span>
+                <small>সেটিংস</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>লগইন করুন</h2>
+                <button class="close-modal" onclick="closeModal('loginModal')">×</button>
+            </div>
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label>ইমেইল</label>
+                    <input type="email" id="loginEmail" required placeholder="আপনার ইমেইল">
+                </div>
+                <div class="form-group">
+                    <label>পাসওয়ার্ড</label>
+                    <input type="password" id="loginPassword" required placeholder="পাসওয়ার্ড">
+                </div>
+                <button type="submit" class="btn-primary">লগইন</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px; color: var(--text-secondary);">
+                নতুন ইউজার? <a href="#" onclick="showModal('signupModal')" style="color: var(--accent);">সাইন আপ করুন</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>সাইন আপ করুন</h2>
+                <button class="close-modal" onclick="closeModal('signupModal')">×</button>
+            </div>
+            <form onsubmit="signup(event)">
+                <div class="form-group">
+                    <label>নাম</label>
+                    <input type="text" id="signupName" required placeholder="আপনার নাম">
+                </div>
+                <div class="form-group">
+                    <label>ইমেইল</label>
+                    <input type="email" id="signupEmail" required placeholder="আপনার ইমেইল">
+                </div>
+                <div class="form-group">
+                    <label>পাসওয়ার্ড</label>
+                    <input type="password" id="signupPassword" required placeholder="পাসওয়ার্ড">
+                </div>
+                <button type="submit" class="btn-primary">সাইন আপ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Bookmark Modal -->
+    <div class="modal" id="addBookmarkModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>নতুন বুকমার্ক</h2>
+                <button class="close-modal" onclick="closeModal('addBookmarkModal')">×</button>
+            </div>
+            <form onsubmit="addBookmark(event)">
+                <div class="form-group">
+                    <label>টাইটেল</label>
+                    <input type="text" id="bookmarkTitle" required placeholder="বুকমার্ক টাইটেল">
+                </div>
+                <div class="form-group">
+                    <label>URL</label>
+                    <input type="url" id="bookmarkUrl" required placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label>ক্যাটাগরি</label>
+                    <select id="bookmarkCategory" class="ai-input">
+                        <option value="work">কাজ</option>
+                        <option value="personal">ব্যক্তিগত</option>
+                        <option value="shopping">শপিং</option>
+                        <option value="entertainment">বিনোদন</option>
+                        <option value="education">শিক্ষা</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>আইকন (ইমোজি)</label>
+                    <input type="text" id="bookmarkIcon" placeholder="🔗" maxlength="2">
+                </div>
+                <button type="submit" class="btn-primary">যোগ করুন</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let tabs = [{title: 'হোম', url: 'home', active: true}];
+        let currentTab = 0;
+        let darkMode = true;
+        let desktopMode = false;
+        let readingMode = false;
+
+        // Initialize
+        window.onload = function() {
+            loadUserData();
+            updateUserSection();
+            loadSettings();
+        };
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Search
+        document.getElementById('searchBar').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const query = this.value.trim();
+                if (query) {
+                    if (query.includes('.') || query.startsWith('http')) {
+                        window.open(query.startsWith('http') ? query : 'https://' + query, '_blank');
+                    } else {
+                        window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
+                    }
+                }
+            }
+        });
+
+        function voiceSearch() {
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.lang = 'bn-BD';
+                recognition.onresult = function(event) {
+                    const query = event.results[0][0].transcript;
+                    document.getElementById('searchBar').value = query;
+                    window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
+                };
+                recognition.start();
+            } else {
+                alert('ভয়েস সার্চ এই ডিভাইসে সাপোর্ট করে না');
+            }
+        }
+
+        function openUrl(url) {
+            window.open(url, '_blank');
+        }
+
+        // Tabs Management
+        function switchTab(index) {
+            currentTab = index;
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                if (i === index) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+        }
+
+        function closeTab(event, index) {
+            event.stopPropagation();
+            if (tabs.length > 1) {
+                tabs.splice(index, 1);
+                renderTabs();
+            }
+        }
+
+        function newTab() {
+            tabs.push({title: 'নতুন ট্যাব', url: '', active: false});
+            renderTabs();
+        }
+
+        function renderTabs() {
+            const tabsBar = document.getElementById('tabsBar');
+            tabsBar.innerHTML = '';
+            tabs.forEach((tab, index) => {
+                const tabEl = document.createElement('div');
+                tabEl.className = 'tab' + (tab.active ? ' active' : '');
+                tabEl.innerHTML = `
+                    <span class="tab-title">${tab.title}</span>
+                    <button class="tab-close" onclick="closeTab(event, ${index})">×</button>
+                `;
+                tabEl.onclick = () => switchTab(index);
+                tabsBar.appendChild(tabEl);
+            });
+            const newTabBtn = document.createElement('div');
+            newTabBtn.className = 'tab new-tab-btn';
+            newTabBtn.textContent = '+';
+            newTabBtn.onclick = newTab;
+            tabsBar.appendChild(newTabBtn);
+        }
+
+        // Theme Toggles
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.getElementById('darkModeToggle').classList.toggle('active');
+            
+            if (darkMode) {
+                document.body.classList.remove('light-mode');
+                document.body.classList.remove('reading-mode');
+                readingMode = false;
+                document.getElementById('readingModeToggle').classList.remove('active');
+            } else {
+                document.body.classList.add('light-mode');
+            }
+            saveSettings();
+        }
+
+        function toggleDesktopMode() {
+            desktopMode = !desktopMode;
+            document.getElementById('desktopModeToggle').classList.toggle('active');
+            
+            if (desktopMode) {
+                document.body.classList.add('desktop-mode');
+            } else {
+                document.body.classList.remove('desktop-mode');
+            }
+            saveSettings();
+        }
+
+        function toggleReadingMode() {
+            readingMode = !readingMode;
+            document.getElementById('readingModeToggle').classList.toggle('active');
+            
+            if (readingMode) {
+                document.body.classList.add('reading-mode');
+                document.body.classList.remove('light-mode');
+                darkMode = false;
+                document.getElementById('darkModeToggle').classList.remove('active');
+            } else {
+                document.body.classList.remove('reading-mode');
+            }
+            saveSettings();
+        }
+
+        function toggleFastLoad() {
+            const toggle = document.getElementById('fastLoadToggle');
+            toggle.classList.toggle('active');
+            saveSettings();
+        }
+
+        // AI Tools Functions
+        function summarizeText() {
+            const input = document.getElementById('summaryInput').value;
+            if (input.trim()) {
+                const result = document.getElementById('summaryResult');
+                result.innerHTML = '<p style="color: var(--text-secondary);">সামারি প্রসেস করা হচ্ছে...</p>';
+                result.classList.add('show');
+                
+                setTimeout(() => {
+                    const words = input.split(' ').slice(0, 30).join(' ');
+                    result.innerHTML = `<strong>সামারি:</strong><p>${words}... (এটি একটি ডেমো ফিচার। সম্পূর্ণ AI ইন্টিগ্রেশনের জন্য API প্রয়োজন)</p>`;
+                }, 1500);
+            }
+        }
+
+        function translateText() {
+            const input = document.getElementById('translateInput').value;
+            if (input.trim()) {
+                const result = document.getElementById('translateResult');
+                result.innerHTML = '<p style="color: var(--text-secondary);">অনুবাদ করা হচ্ছে...</p>';
+                result.classList.add('show');
+                
+                setTimeout(() => {
+                    result.innerHTML = `<strong>অনুবাদিত টেক্সট:</strong><p>${input} (এটি একটি ডেমো। সম্পূর্ণ ট্রান্সলেশনের জন্য API প্রয়োজন)</p>`;
+                }, 1500);
+            }
+        }
+
+        function getAnswer() {
+            const input = document.getElementById('questionInput').value;
+            if (input.trim()) {
+                const result = document.getElementById('answerResult');
+                result.innerHTML = '<p style="color: var(--text-secondary);">উত্তর খোঁজা হচ্ছে...</p>';
+                result.classList.add('show');
+                
+                setTimeout(() => {
+                    result.innerHTML = `<strong>উত্তর:</strong><p>আপনার প্রশ্ন "${input}" এর জন্য AI সাজেশন এখানে দেখানো হবে। (সম্পূর্ণ AI ইন্টিগ্রেশনের জন্য API প্রয়োজন)</p>`;
+                }, 1500);
+            }
+        }
+
+        function generateContent() {
+            const input = document.getElementById('topicInput').value;
+            if (input.trim()) {
+                const result = document.getElementById('contentResult');
+                result.innerHTML = '<p style="color: var(--text-secondary);">কন্টেন্ট তৈরি হচ্ছে...</p>';
+                result.classList.add('show');
+                
+                setTimeout(() => {
+                    result.innerHTML = `<strong>তৈরি কন্টেন্ট:</strong><p>"${input}" বিষয়ে একটি সম্পূর্ণ কন্টেন্ট এখানে জেনারেট হবে। (সম্পূর্ণ AI ইন্টিগ্রেশনের জন্য API প্রয়োজন)</p>`;
+                }, 1500);
+            }
+        }
+
+        // Bookmarks
+        function filterBookmarks(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            const bookmarks = document.querySelectorAll('.bookmark-item');
+            bookmarks.forEach(bookmark => {
+                if (category === 'all' || bookmark.dataset.category === category) {
+                    bookmark.style.display = 'flex';
+                } else {
+                    bookmark.style.display = 'none';
+                }
+            });
+        }
+
+        function showAddBookmarkModal() {
+            showModal('addBookmarkModal');
+        }
+
+        function addBookmark(event) {
+            event.preventDefault();
+            const title = document.getElementById('bookmarkTitle').value;
+            const url = document.getElementById('bookmarkUrl').value;
+            const category = document.getElementById('bookmarkCategory').value;
+            const icon = document.getElementById('bookmarkIcon').value || '🔗';
+
+            const bookmarksList = document.getElementById('bookmarksList');
+            const bookmarkItem = document.createElement('div');
+            bookmarkItem.className = 'bookmark-item';
+            bookmarkItem.dataset.category = category;
+            bookmarkItem.innerHTML = `
+                <div class="bookmark-icon">${icon}</div>
+                <div class="bookmark-info">
+                    <div class="bookmark-title">${title}</div>
+                    <div class="bookmark-url">${url}</div>
+                </div>
+                <div class="bookmark-actions">
+                    <button onclick="editBookmark(this)">✏️</button>
+                    <button onclick="deleteBookmark(this)">🗑️</button>
+                </div>
+            `;
+            bookmarksList.appendChild(bookmarkItem);
+
+            closeModal('addBookmarkModal');
+            event.target.reset();
+        }
+
+        function editBookmark(btn) {
+            const bookmarkItem = btn.closest('.bookmark-item');
+            const title = bookmarkItem.querySelector('.bookmark-title').textContent;
+            const url = bookmarkItem.querySelector('.bookmark-url').textContent;
+            
+            document.getElementById('bookmarkTitle').value = title;
+            document.getElementById('bookmarkUrl').value = url;
+            showModal('addBookmarkModal');
+            
+            bookmarkItem.remove();
+        }
+
+        function deleteBookmark(btn) {
+            if (confirm('এই বুকমার্কটি মুছে ফেলবেন?')) {
+                btn.closest('.bookmark-item').remove();
+            }
+        }
+
+        // User Authentication
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            currentUser = {
+                name: email.split('@')[0],
+                email: email
+            };
+
+            saveUserData();
+            updateUserSection();
+            closeModal('loginModal');
+            alert('সফলভাবে লগইন হয়েছে!');
+        }
+
+        function signup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+
+            currentUser = { name, email };
+
+            saveUserData();
+            updateUserSection();
+            closeModal('signupModal');
+            alert('সফলভাবে সাইন আপ হয়েছে!');
+        }
+
+        function logout() {
+            if (confirm('লগআউট করতে চান?')) {
+                currentUser = null;
+                saveUserData();
+                updateUserSection();
+            }
+        }
+
+        function updateUserSection() {
+            const userSection = document.getElementById('userSection');
+            
+            if (currentUser) {
+                userSection.innerHTML = `
+                    <div class="user-profile">
+                        <div class="user-avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+                        <div class="user-info">
+                            <div class="user-name">${currentUser.name}</div>
+                            <div class="user-email">${currentUser.email}</div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="logout()">লগআউট</button>
+                `;
+            } else {
+                userSection.innerHTML = `
+                    <div class="setting-group">
+                        <h3>👤 ইউজার অ্যাকাউন্ট</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 15px;">লগইন করে আপনার ডেটা সিঙ্ক করুন</p>
+                        <button class="btn-primary" onclick="showModal('loginModal')">লগইন করুন</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Modal Functions
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function toggleMenu() {
+            alert('মেনু ফিচার শীঘ্রই আসছে!');
+        }
+
+        // Settings Persistence
+        function saveSettings() {
+            const settings = { darkMode, desktopMode, readingMode };
+            localStorage.setItem('redRoseSettings', JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('redRoseSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                darkMode = settings.darkMode ?? true;
+                desktopMode = settings.desktopMode ?? false;
+                readingMode = settings.readingMode ?? false;
+
+                if (!darkMode) document.body.classList.add('light-mode');
+                if (desktopMode) document.body.classList.add('desktop-mode');
+                if (readingMode) document.body.classList.add('reading-mode');
+
+                document.getElementById('darkModeToggle').classList.toggle('active', darkMode);
+                document.getElementById('desktopModeToggle').classList.toggle('active', desktopMode);
+                document.getElementById('readingModeToggle').classList.toggle('active', readingMode);
+            }
+        }
+
+        function saveUserData() {
+            localStorage.setItem('redRoseUser', JSON.stringify(currentUser));
+        }
+
+        function loadUserData() {
+            const saved = localStorage.getItem('redRoseUser');
+            if (saved) {
+                currentUser = JSON.parse(saved);
+            }
+        }
+
+        function clearCache() {
+            if (confirm('সব ক্যাশ ডেটা মুছে ফেলবেন?')) {
+                localStorage.clear();
+                alert('ক্যাশ ক্লিয়ার হয়েছে!');
+                location.reload();
+            }
+        }
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+</html><span>ডার্ক মোড</span>
+                        <div class="toggle-switch active" id="darkModeToggle" onclick="toggleDarkMode()"></div>
+                    </div>
+                    <div class="setting-item">
